@@ -1,8 +1,21 @@
-import { Request, Response } from 'express';
+import { CookieOptions, Request, Response } from 'express';
 import { AuthService } from '../services/auth';
-import { AppError } from '../utils/apperrors';
+import { AppError, UnauthorizedError } from '../utils/apperrors';
 
 const authService = new AuthService();
+
+const REFRESH_COOKIE = 'refreshToken';
+
+const refreshCookieOptions: CookieOptions = {
+    httpOnly: true,
+    secure: false, // HTTPS only in production
+    sameSite: 'strict',
+    path: '/api/v1/auth',
+    maxAge: 24 * 60 * 60 * 1000,
+};
+
+// clearCookie needs the same options except for maxAge.
+const { maxAge, ...clearCookieOptions } = refreshCookieOptions;
 
 export class AuthController {
     /**
@@ -49,7 +62,7 @@ export class AuthController {
      * @openapi
      * /auth/login:
      *   post:
-     *     summary: Log in and receive a JWT
+     *     summary: Log in and receive an access token
      *     tags:
      *       - Auth
      *     security: []
@@ -61,7 +74,7 @@ export class AuthController {
      *             $ref: '#/components/schemas/LoginInput'
      *     responses:
      *       200:
-     *         description: Logged in successfully, returns a JWT
+     *         description: Logged in successfully, returns an access token and sets a refresh token cookie
      *       400:
      *         description: Validation failed
      *       401:
@@ -72,9 +85,10 @@ export class AuthController {
     login = async (req: Request, res: Response): Promise<void> => {
         try {
             const { email, password } = req.body;
-            const token = await authService.login(email, password);
+            const { accessToken, refreshToken } = await authService.login(email, password);
 
-            res.status(200).json({ token });
+            res.cookie(REFRESH_COOKIE, refreshToken, refreshCookieOptions);
+            res.status(200).json({ token: accessToken });
         } catch (error) {
             if (error instanceof AppError) {
                 res.status(error.statusCode).json({ message: error.message });
@@ -113,5 +127,60 @@ export class AuthController {
 
             res.status(500).json({ message: 'Internal server error' });
         }
+    };
+
+    /**
+     * @openapi
+     * /auth/refresh:
+     *   post:
+     *     summary: Get a new access token using the refreshToken cookie
+     *     description: The refresh token is rotated, so a new cookie is set each time.
+     *     tags:
+     *       - Auth
+     *     responses:
+     *       200:
+     *         description: Returns a new access token
+     *       401:
+     *         description: Missing, invalid or expired refresh token
+     */
+    refresh = async (req: Request, res: Response): Promise<void> => {
+        const oldToken = req.cookies?.[REFRESH_COOKIE];
+
+        if (!oldToken) {
+            throw new UnauthorizedError('No refresh token');
+        }
+
+        try {
+            const { accessToken, refreshToken } = await authService.refresh(oldToken);
+
+            res.cookie(REFRESH_COOKIE, refreshToken, refreshCookieOptions);
+            res.status(200).json({ token: accessToken });
+        } catch (error) {
+            // Clear the invalid refresh cookie before passing the error on.
+            res.clearCookie(REFRESH_COOKIE, clearCookieOptions);
+            throw error;
+        }
+    };
+
+    /**
+     * @openapi
+     * /auth/logout:
+     *   post:
+     *     summary: Log out and revoke the refresh token
+     *     tags:
+     *       - Auth
+     *     responses:
+     *       204:
+     *         description: Logged out successfully
+     */
+    logout = async (req: Request, res: Response): Promise<void> => {
+        const token = req.cookies?.[REFRESH_COOKIE];
+
+        if (token) {
+            await authService.logout(token);
+        }
+
+        res.clearCookie(REFRESH_COOKIE, clearCookieOptions);
+        res.sendStatus(204);
     };
 }

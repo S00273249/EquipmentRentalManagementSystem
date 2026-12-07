@@ -1,15 +1,27 @@
 import argon2 from 'argon2';
 import jwt from 'jsonwebtoken';
-import { mongo } from 'mongoose';
+import crypto from 'node:crypto';
+import { Types, mongo } from 'mongoose';
 import { env } from '../config/env';
 import { UserModel } from '../models/users';
+import { RefreshTokenModel } from '../models/refresh-tokens';
 import { UnauthorizedError, UserAlreadyExistsError } from '../utils/apperrors';
 
-// What we put inside the token. Never include secrets such as the password hash.
+// What we put inside the access token. Never include secrets such as the password hash.
 export interface TokenPayload {
     sub: string;
     email: string;
+    name: string;
 }
+
+// What login and refresh return to the controller
+export interface AuthTokens {
+    accessToken: string;
+    refreshToken: string;
+}
+
+// How long a refresh token lasts: 1 day
+export const REFRESH_TOKEN_MS = 24 * 60 * 60 * 1000;
 
 export interface PublicUser {
     _id: string;
@@ -62,7 +74,32 @@ export class AuthService {
         }) as TokenPayload;
     }
 
-    async login(email: string, password: string): Promise<string> {
+    // Hash the refresh token before storing it in the database.
+    private hashRefreshToken(token: string): string {
+        return crypto.createHash('sha256').update(token).digest('hex');
+    }
+
+    // Create a new access token and refresh token pair and save the refresh token.
+    private async issueTokens(user: { _id: Types.ObjectId; email: string; name: string }): Promise<AuthTokens> {
+        // Generate a long random refresh token.
+        const refreshToken = crypto.randomBytes(32).toString('base64url');
+
+        await RefreshTokenModel.create({
+            tokenHash: this.hashRefreshToken(refreshToken),
+            userId: user._id,
+            expiresAt: new Date(Date.now() + REFRESH_TOKEN_MS),
+        });
+
+        const accessToken = this.createToken({
+            sub: user._id.toString(),
+            email: user.email,
+            name: user.name,
+        });
+
+        return { accessToken, refreshToken };
+    }
+
+    async login(email: string, password: string): Promise<AuthTokens> {
         // Explicitly include passwordHash because the User model hides it by default.
         const user = await UserModel.findOne({ email }).select('+passwordHash');
 
@@ -82,9 +119,33 @@ export class AuthService {
             await user.save();
         }
 
-        return this.createToken({
-            sub: user._id.toString(),
-            email: user.email,
+        return this.issueTokens(user);
+    }
+
+    // Exchange an existing refresh token for a new pair of tokens.
+    async refresh(refreshToken: string): Promise<AuthTokens> {
+        const stored = await RefreshTokenModel.findOneAndDelete({
+            tokenHash: this.hashRefreshToken(refreshToken),
+        });
+
+        // Check expiry ourselves because the MongoDB TTL index does not run immediately.
+        if (!stored || stored.expiresAt < new Date()) {
+            throw new UnauthorizedError('Invalid or expired refresh token');
+        }
+
+        const user = await UserModel.findById(stored.userId);
+
+        if (!user) {
+            throw new UnauthorizedError('User not found');
+        }
+
+        return this.issueTokens(user);
+    }
+
+    // Delete the stored refresh token so it cannot be used again.
+    async logout(refreshToken: string): Promise<void> {
+        await RefreshTokenModel.deleteOne({
+            tokenHash: this.hashRefreshToken(refreshToken),
         });
     }
 

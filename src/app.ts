@@ -7,15 +7,22 @@ import authRoutes from "./routes/auth";
 import { swaggerSpec } from './config/swagger';
 import swaggerUi from 'swagger-ui-express';
 import cors from 'cors';
+import cookieParser from 'cookie-parser';
 
 const app = express();
 
-// Allow requests from the Angular frontend
+// Allow requests from the Angular frontend and support cookies
 app.use(cors({
-    origin: 'http://localhost:4200'
+    origin: 'http://localhost:4200',
+    credentials: true
 }));
 
+// Parse cookies sent by the browser
+app.use(cookieParser());
+
+// Parse incoming JSON request bodies
 app.use(express.json());
+
 app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 
 // Define a simple ping endpoint for health checks
