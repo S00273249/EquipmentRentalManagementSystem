@@ -10,8 +10,8 @@ const router = Router();
 const maintenanceController = new MaintenanceController();
 
 // Define the routes for maintenance operations
-router.get('/', authenticateJWT, maintenanceController.getMaintenanceRecords);
-router.get('/:id', authenticateJWT, maintenanceController.getMaintenanceRecordById);
+router.get('/', maintenanceController.getMaintenanceRecords);
+router.get('/:id', maintenanceController.getMaintenanceRecordById);
 router.post('/', authenticateJWT, validate(createMaintenanceZSchema), maintenanceController.createMaintenanceRecord);
 router.put('/:id', authenticateJWT, validate(updateMaintenanceZSchema), maintenanceController.updateMaintenanceRecord);
 router.delete('/:id', authenticateJWT, maintenanceController.deleteMaintenanceRecord);

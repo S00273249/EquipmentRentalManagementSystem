@@ -11,8 +11,8 @@ const router = Router();
 const equipmentController = new EquipmentController();
 
 // Define the routes for equipment operations
-router.get('/', authenticateJWT, equipmentController.getEquipment);
-router.get('/:id', authenticateJWT, equipmentController.getEquipmentById);
+router.get('/', equipmentController.getEquipment);
+router.get('/:id', equipmentController.getEquipmentById);
 router.post('/', authenticateJWT, validate(createEquipmentZSchema), equipmentController.createEquipment);
 router.put('/:id', authenticateJWT, validate(updateEquipmentZSchema), equipmentController.updateEquipment);
 router.delete('/:id', authenticateJWT, equipmentController.deleteEquipment);

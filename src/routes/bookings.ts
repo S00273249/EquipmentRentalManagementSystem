@@ -10,8 +10,8 @@ const router = Router();
 const bookingController = new BookingController();
 
 // Define the routes for booking operations
-router.get('/', authenticateJWT, bookingController.getBookings);
-router.get('/:id', authenticateJWT, bookingController.getBookingById);
+router.get('/', bookingController.getBookings);
+router.get('/:id', bookingController.getBookingById);
 router.post('/', authenticateJWT, validate(createBookingZSchema), bookingController.createBooking);
 router.put('/:id', authenticateJWT, validate(updateBookingZSchema), bookingController.updateBooking);
 router.delete('/:id', authenticateJWT, bookingController.deleteBooking);

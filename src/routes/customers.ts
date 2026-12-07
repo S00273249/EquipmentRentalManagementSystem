@@ -10,8 +10,8 @@ const router = Router();
 const customerController = new CustomerController();
 
 // Define the routes for customer operations
-router.get('/', authenticateJWT, customerController.getCustomers);
-router.get('/:id', authenticateJWT, customerController.getCustomerById);
+router.get('/', customerController.getCustomers);
+router.get('/:id', customerController.getCustomerById);
 router.post('/', authenticateJWT, validate(createCustomerZSchema), customerController.createCustomer);
 router.put('/:id', authenticateJWT, validate(updateCustomerZSchema), customerController.updateCustomer);
 router.delete('/:id', authenticateJWT, customerController.deleteCustomer);
