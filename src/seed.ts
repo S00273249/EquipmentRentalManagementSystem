@@ -1,5 +1,5 @@
 import mongoose from "mongoose";
-import { env } from "./config/.env";
+import { env } from "./config/env";
 import { connectDB } from "./config/database/database";
 import { CustomerModel } from "./models/customers";
 import { EquipmentModel } from "./models/equipment";

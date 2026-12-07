@@ -3,6 +3,7 @@ import customerRoutes from "./routes/customers";
 import equipmentRoutes from "./routes/equipment";
 import bookingRoutes from "./routes/bookings";
 import maintenanceRoutes from "./routes/maintenance";
+import authRoutes from "./routes/auth";
 import { swaggerSpec } from './config/swagger';
 import swaggerUi from 'swagger-ui-express';
 import cors from 'cors';
@@ -23,6 +24,9 @@ app.get("/ping", (_req, res) => {
         message: "hello from Dan"
     });
 });
+
+// Authentication routes
+app.use("/api/v1/auth", authRoutes);
 
 // Define routes for different resources
 app.use("/api/v1/customers", customerRoutes);

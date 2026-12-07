@@ -1,0 +1,43 @@
+### Register a user
+POST http://localhost:3000/api/v1/auth/register
+Content-Type: application/json
+
+{
+    "name": "Test User",
+    "email": "testuser@example.com",
+    "password": "password123"
+}
+
+###
+
+### Login with the registered user
+POST http://localhost:3000/api/v1/auth/login
+Content-Type: application/json
+
+{
+    "email": "testuser@example.com",
+    "password": "password123"
+}
+
+###
+
+### Login with an incorrect password (expect 401)
+POST http://localhost:3000/api/v1/auth/login
+Content-Type: application/json
+
+{
+    "email": "testuser@example.com",
+    "password": "wrongpassword"
+}
+
+###
+
+### Register the same user again (expect 409)
+POST http://localhost:3000/api/v1/auth/register
+Content-Type: application/json
+
+{
+    "name": "Test User",
+    "email": "testuser@example.com",
+    "password": "password123"
+}
