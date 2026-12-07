@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { CustomerController } from '../controllers/customers';
-import { authenticateKey } from '../middleware/authentication.middleware';
+import { authenticateJWT } from '../middleware/auth.middleware';
 import { validate } from '../middleware/validate.middleware';
 import { createCustomerZSchema, updateCustomerZSchema } from '../models/customers';
 
@@ -10,10 +10,10 @@ const router = Router();
 const customerController = new CustomerController();
 
 // Define the routes for customer operations
-router.get('/', authenticateKey, customerController.getCustomers);
-router.get('/:id', authenticateKey, customerController.getCustomerById);
-router.post('/', authenticateKey, validate(createCustomerZSchema), customerController.createCustomer);
-router.put('/:id', authenticateKey, validate(updateCustomerZSchema), customerController.updateCustomer);
-router.delete('/:id', authenticateKey, customerController.deleteCustomer);
+router.get('/', authenticateJWT, customerController.getCustomers);
+router.get('/:id', authenticateJWT, customerController.getCustomerById);
+router.post('/', authenticateJWT, validate(createCustomerZSchema), customerController.createCustomer);
+router.put('/:id', authenticateJWT, validate(updateCustomerZSchema), customerController.updateCustomer);
+router.delete('/:id', authenticateJWT, customerController.deleteCustomer);
 
 export default router;

@@ -12,6 +12,7 @@ export class AuthController {
      *     summary: Register a new user
      *     tags:
      *       - Auth
+     *     security: []
      *     requestBody:
      *       required: true
      *       content:
@@ -51,6 +52,7 @@ export class AuthController {
      *     summary: Log in and receive a JWT
      *     tags:
      *       - Auth
+     *     security: []
      *     requestBody:
      *       required: true
      *       content:
@@ -73,6 +75,36 @@ export class AuthController {
             const token = await authService.login(email, password);
 
             res.status(200).json({ token });
+        } catch (error) {
+            if (error instanceof AppError) {
+                res.status(error.statusCode).json({ message: error.message });
+                return;
+            }
+
+            res.status(500).json({ message: 'Internal server error' });
+        }
+    };
+
+    /**
+     * @openapi
+     * /auth/me:
+     *   get:
+     *     summary: Get the currently authenticated user
+     *     tags:
+     *       - Auth
+     *     security:
+     *       - BearerAuth: []
+     *     responses:
+     *       200:
+     *         description: The authenticated user's details
+     *       401:
+     *         description: Missing, invalid or expired token
+     */
+    me = async (req: Request, res: Response): Promise<void> => {
+        try {
+            const user = await authService.getUserById(req.user!.sub);
+
+            res.status(200).json(user);
         } catch (error) {
             if (error instanceof AppError) {
                 res.status(error.statusCode).json({ message: error.message });

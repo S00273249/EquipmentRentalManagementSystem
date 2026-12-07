@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { BookingController } from '../controllers/bookings';
-import { authenticateKey } from '../middleware/authentication.middleware';
+import { authenticateJWT } from '../middleware/auth.middleware';
 import { validate } from '../middleware/validate.middleware';
 import { createBookingZSchema, updateBookingZSchema } from '../models/bookings';
 
@@ -10,10 +10,10 @@ const router = Router();
 const bookingController = new BookingController();
 
 // Define the routes for booking operations
-router.get('/', authenticateKey, bookingController.getBookings);
-router.get('/:id', authenticateKey, bookingController.getBookingById);
-router.post('/', authenticateKey, validate(createBookingZSchema), bookingController.createBooking);
-router.put('/:id', authenticateKey, validate(updateBookingZSchema), bookingController.updateBooking);
-router.delete('/:id', authenticateKey, bookingController.deleteBooking);
+router.get('/', authenticateJWT, bookingController.getBookings);
+router.get('/:id', authenticateJWT, bookingController.getBookingById);
+router.post('/', authenticateJWT, validate(createBookingZSchema), bookingController.createBooking);
+router.put('/:id', authenticateJWT, validate(updateBookingZSchema), bookingController.updateBooking);
+router.delete('/:id', authenticateJWT, bookingController.deleteBooking);
 
 export default router;

@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { EquipmentController } from '../controllers/equipment';
-import { authenticateKey } from '../middleware/authentication.middleware';
+import { authenticateJWT } from '../middleware/auth.middleware';
 import { validate } from '../middleware/validate.middleware';
 import { createEquipmentZSchema, updateEquipmentZSchema } from '../models/equipment';
 
@@ -11,10 +11,10 @@ const router = Router();
 const equipmentController = new EquipmentController();
 
 // Define the routes for equipment operations
-router.get('/', authenticateKey, equipmentController.getEquipment);
-router.get('/:id', authenticateKey, equipmentController.getEquipmentById);
-router.post('/', authenticateKey, validate(createEquipmentZSchema), equipmentController.createEquipment);
-router.put('/:id', authenticateKey, validate(updateEquipmentZSchema), equipmentController.updateEquipment);
-router.delete('/:id', authenticateKey, equipmentController.deleteEquipment);
+router.get('/', authenticateJWT, equipmentController.getEquipment);
+router.get('/:id', authenticateJWT, equipmentController.getEquipmentById);
+router.post('/', authenticateJWT, validate(createEquipmentZSchema), equipmentController.createEquipment);
+router.put('/:id', authenticateJWT, validate(updateEquipmentZSchema), equipmentController.updateEquipment);
+router.delete('/:id', authenticateJWT, equipmentController.deleteEquipment);
 
 export default router;

@@ -16,16 +16,16 @@ const options: swaggerJSDoc.Options = {
         ],
         components: {
             securitySchemes: { // Define security schemes for API authentication
-                ApiKeyAuth: {
-                    type: 'apiKey',
-                    in: 'header',
-                    name: 'x-api-key'
+                BearerAuth: {
+                    type: 'http',
+                    scheme: 'bearer',
+                    bearerFormat: 'JWT'
                 }
             }
         },
         security: [
             {
-                ApiKeyAuth: [] // Apply the security scheme to all endpoints
+                BearerAuth: [] // Apply JWT authentication to endpoints by default
             }
         ],
     },
