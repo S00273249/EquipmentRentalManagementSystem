@@ -14,6 +14,7 @@ export class MaintenanceController {
      *     summary: Get all maintenance records
      *     tags:
      *       - Maintenance
+     *     security: []
      *     parameters:
      *       - name: equipmentId
      *         in: query
@@ -60,6 +61,7 @@ export class MaintenanceController {
      *     summary: Get a maintenance record by ID
      *     tags:
      *       - Maintenance
+     *     security: []
      *     parameters:
      *       - name: id
      *         in: path
@@ -115,6 +117,8 @@ export class MaintenanceController {
      *     summary: Create a new maintenance record
      *     tags:
      *       - Maintenance
+     *     security:
+     *       - BearerAuth: []
      *     requestBody:
      *       required: true
      *       content:
@@ -159,6 +163,8 @@ export class MaintenanceController {
      *     summary: Update a maintenance record
      *     tags:
      *       - Maintenance
+     *     security:
+     *       - BearerAuth: []
      *     parameters:
      *       - name: id
      *         in: path
@@ -225,6 +231,8 @@ export class MaintenanceController {
      *     summary: Delete a maintenance record
      *     tags:
      *       - Maintenance
+     *     security:
+     *       - BearerAuth: []
      *     parameters:
      *       - name: id
      *         in: path

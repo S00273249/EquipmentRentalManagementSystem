@@ -14,6 +14,7 @@ export class BookingController {
      *     summary: Get all bookings
      *     tags:
      *       - Bookings
+     *     security: []
      *     parameters:
      *       - name: customerId
      *         in: query
@@ -77,6 +78,7 @@ export class BookingController {
      *     summary: Get a booking by ID
      *     tags:
      *       - Bookings
+     *     security: []
      *     parameters:
      *       - name: id
      *         in: path
@@ -129,6 +131,8 @@ export class BookingController {
      *     summary: Create a new booking
      *     tags:
      *       - Bookings
+     *     security:
+     *       - BearerAuth: []
      *     requestBody:
      *       required: true
      *       content:
@@ -168,6 +172,8 @@ export class BookingController {
      *     summary: Update a booking
      *     tags:
      *       - Bookings
+     *     security:
+     *       - BearerAuth: []
      *     parameters:
      *       - name: id
      *         in: path
@@ -224,6 +230,8 @@ export class BookingController {
      *     summary: Delete a booking
      *     tags:
      *       - Bookings
+     *     security:
+     *       - BearerAuth: []
      *     parameters:
      *       - name: id
      *         in: path

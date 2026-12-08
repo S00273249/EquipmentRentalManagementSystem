@@ -170,6 +170,7 @@ export class AuthController {
      *     description: The refresh token is rotated, so a new cookie is set each time.
      *     tags:
      *       - Auth
+     *     security: []
      *     responses:
      *       200:
      *         description: Returns a new access token
@@ -202,6 +203,7 @@ export class AuthController {
      *     summary: Log out and revoke the refresh token
      *     tags:
      *       - Auth
+     *     security: []
      *     responses:
      *       204:
      *         description: Logged out successfully

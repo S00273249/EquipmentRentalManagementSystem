@@ -14,6 +14,7 @@ export class EquipmentController {
      *     summary: Get equipment with optional filtering and availability
      *     tags:
      *       - Equipment
+     *     security: []
      *     parameters:
      *       - name: category
      *         in: query
@@ -150,6 +151,7 @@ export class EquipmentController {
      *     summary: Get equipment by ID
      *     tags:
      *       - Equipment
+     *     security: []
      *     parameters:
      *       - name: id
      *         in: path
@@ -199,6 +201,8 @@ export class EquipmentController {
      *     summary: Create new equipment
      *     tags:
      *       - Equipment
+     *     security:
+     *       - BearerAuth: []
      *     requestBody:
      *       required: true
      *       content:
@@ -239,6 +243,8 @@ export class EquipmentController {
      *     summary: Update equipment
      *     tags:
      *       - Equipment
+     *     security:
+     *       - BearerAuth: []
      *     parameters:
      *       - name: id
      *         in: path
@@ -296,6 +302,8 @@ export class EquipmentController {
      *     summary: Delete equipment
      *     tags:
      *       - Equipment
+     *     security:
+     *       - BearerAuth: []
      *     parameters:
      *       - name: id
      *         in: path

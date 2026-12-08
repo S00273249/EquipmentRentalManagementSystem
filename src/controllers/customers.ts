@@ -13,6 +13,7 @@ export class CustomerController {
      *     summary: Get all customers
      *     tags:
      *       - Customers
+     *     security: []
      *     responses:
      *       200:
      *         description: List of customers
@@ -44,6 +45,7 @@ export class CustomerController {
      *     summary: Get a customer by ID
      *     tags:
      *       - Customers
+     *     security: []
      *     parameters:
      *       - name: id
      *         in: path
@@ -91,6 +93,8 @@ export class CustomerController {
      *     summary: Create a new customer
      *     tags:
      *       - Customers
+     *     security:
+     *       - BearerAuth: []
      *     requestBody:
      *       required: true
      *       content:
@@ -130,6 +134,8 @@ export class CustomerController {
      *     summary: Update a customer
      *     tags:
      *       - Customers
+     *     security:
+     *       - BearerAuth: []
      *     parameters:
      *       - name: id
      *         in: path
@@ -186,6 +192,8 @@ export class CustomerController {
      *     summary: Delete a customer
      *     tags:
      *       - Customers
+     *     security:
+     *       - BearerAuth: []
      *     parameters:
      *       - name: id
      *         in: path
