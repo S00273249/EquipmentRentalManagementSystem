@@ -11,6 +11,7 @@ Content-Type: application/json
 ###
 
 ### Login with the registered user
+# @name login
 POST http://localhost:3000/api/v1/auth/login
 Content-Type: application/json
 
@@ -18,6 +19,11 @@ Content-Type: application/json
     "email": "testuser@example.com",
     "password": "password123"
 }
+
+###
+
+### Store the access token returned by login
+@authToken = {{login.response.body.token}}
 
 ###
 
@@ -41,3 +47,19 @@ Content-Type: application/json
     "email": "testuser@example.com",
     "password": "password123"
 }
+
+###
+
+### Access protected route without token (expect 401)
+GET http://localhost:3000/api/v1/auth/me
+
+###
+
+### Access protected route with valid token (expect 200)
+GET http://localhost:3000/api/v1/auth/me
+Authorization: Bearer {{authToken}}
+
+###
+### Delete the test user
+DELETE http://localhost:3000/api/v1/auth/me
+Authorization: Bearer {{authToken}}

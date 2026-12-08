@@ -1,12 +1,25 @@
 @endpoint = http://localhost:3000/api/v1/customers
 
 ###
+# Login to obtain an access token
+# @name login
+POST http://localhost:3000/api/v1/auth/login HTTP/1.1
+content-type: application/json
 
+{
+    "email": "testuser@example.com",
+    "password": "password123"
+}
+
+###
+@authToken = {{login.response.body.token}}
+
+###
 # Create a customer
 # @name postACustomer
 POST {{endpoint}} HTTP/1.1
 content-type: application/json
-x-api-key: blahblah
+Authorization: Bearer {{authToken}}
 
 {
     "name": "John Smith",
@@ -20,7 +33,7 @@ x-api-key: blahblah
 # Missing name
 POST {{endpoint}} HTTP/1.1
 content-type: application/json
-x-api-key: blahblah
+Authorization: Bearer {{authToken}}
 
 {
     "email": "john@example.com",
@@ -33,7 +46,7 @@ x-api-key: blahblah
 # Empty name
 POST {{endpoint}} HTTP/1.1
 content-type: application/json
-x-api-key: blahblah
+Authorization: Bearer {{authToken}}
 
 {
     "name": "",
@@ -47,7 +60,7 @@ x-api-key: blahblah
 # Invalid email
 POST {{endpoint}} HTTP/1.1
 content-type: application/json
-x-api-key: blahblah
+Authorization: Bearer {{authToken}}
 
 {
     "name": "John Smith",
@@ -61,7 +74,7 @@ x-api-key: blahblah
 # Missing phone
 POST {{endpoint}} HTTP/1.1
 content-type: application/json
-x-api-key: blahblah
+Authorization: Bearer {{authToken}}
 
 {
     "name": "John Smith",
@@ -74,7 +87,7 @@ x-api-key: blahblah
 # Missing address
 POST {{endpoint}} HTTP/1.1
 content-type: application/json
-x-api-key: blahblah
+Authorization: Bearer {{authToken}}
 
 {
     "name": "John Smith",
@@ -90,22 +103,18 @@ x-api-key: blahblah
 
 # Get customer by ID
 GET {{endpoint}}/{{newCustomer}} HTTP/1.1
-content-type: application/json
-x-api-key: blahblah
 
 ###
 
 # Get all customers
 GET {{endpoint}} HTTP/1.1
-content-type: application/json
-x-api-key: blahblah
 
 ###
 
 # Valid update - all fields
 PUT {{endpoint}}/{{newCustomer}} HTTP/1.1
 content-type: application/json
-x-api-key: blahblah
+Authorization: Bearer {{authToken}}
 
 {
     "name": "John Jones",
@@ -119,7 +128,7 @@ x-api-key: blahblah
 # Valid update - name only
 PUT {{endpoint}}/{{newCustomer}} HTTP/1.1
 content-type: application/json
-x-api-key: blahblah
+Authorization: Bearer {{authToken}}
 
 {
     "name": "John Smith"
@@ -130,7 +139,7 @@ x-api-key: blahblah
 # Valid update - email only
 PUT {{endpoint}}/{{newCustomer}} HTTP/1.1
 content-type: application/json
-x-api-key: blahblah
+Authorization: Bearer {{authToken}}
 
 {
     "email": "john.smith@example.com"
@@ -141,7 +150,7 @@ x-api-key: blahblah
 # Invalid update - empty name
 PUT {{endpoint}}/{{newCustomer}} HTTP/1.1
 content-type: application/json
-x-api-key: blahblah
+Authorization: Bearer {{authToken}}
 
 {
     "name": ""
@@ -152,7 +161,7 @@ x-api-key: blahblah
 # Invalid update - invalid email
 PUT {{endpoint}}/{{newCustomer}} HTTP/1.1
 content-type: application/json
-x-api-key: blahblah
+Authorization: Bearer {{authToken}}
 
 {
     "email": "not-an-email"
@@ -162,5 +171,4 @@ x-api-key: blahblah
 
 # Delete customer
 DELETE {{endpoint}}/{{newCustomer}} HTTP/1.1
-content-type: application/json
-x-api-key: blahblah
+Authorization: Bearer {{authToken}}

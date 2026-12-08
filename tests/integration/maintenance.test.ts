@@ -1,21 +1,48 @@
-
 import request from "supertest";
+import { randomUUID } from "node:crypto";
 import { app } from "../../src/app";
 
 // Setup Variables
-const apiKey = "blahblah";
+let accessToken: string;
 let equipmentId: string;
 let maintenanceId: string;
 
 // Test suite for Maintenance API
 describe("Maintenance API", () => {
 
+    // Register and log in a test user to obtain an access token
+    beforeAll(async () => {
+
+        const email = `maintenance-test-${randomUUID()}@example.com`;
+        const password = "Password123!";
+
+        await request(app)
+            .post("/api/v1/auth/register")
+            .send({
+                name: "Maintenance Test User",
+                email,
+                password
+            })
+            .expect(201);
+
+        const response = await request(app)
+            .post("/api/v1/auth/login")
+            .send({
+                email,
+                password
+            });
+
+        expect(response.status).toBe(200);
+
+        accessToken = response.body.token;
+    });
+
     // Test that a test equipment is created for maintenance tests
     it("POST /equipment - creates test equipment", async () => {
 
         const response = await request(app)
             .post("/api/v1/equipment")
-            .set("x-api-key", apiKey)
+            .set("Authorization", `Bearer ${accessToken}`)
             .send({
                 name: "Maintenance Test Equipment",
                 category: "Tool",
@@ -34,8 +61,7 @@ describe("Maintenance API", () => {
     it("GET /maintenance - returns all maintenance records", async () => {
 
         const response = await request(app)
-            .get("/api/v1/maintenance")
-            .set("x-api-key", apiKey);
+            .get("/api/v1/maintenance");
 
         expect(response.status).toBe(200);
 
@@ -47,7 +73,7 @@ describe("Maintenance API", () => {
 
         const response = await request(app)
             .post("/api/v1/maintenance")
-            .set("x-api-key", apiKey)
+            .set("Authorization", `Bearer ${accessToken}`)
             .send({
                 equipmentId,
                 maintenanceType: "Repair",
@@ -74,7 +100,7 @@ describe("Maintenance API", () => {
 
         const response = await request(app)
             .post("/api/v1/maintenance")
-            .set("x-api-key", apiKey)
+            .set("Authorization", `Bearer ${accessToken}`)
             .send({
                 equipmentId,
                 maintenanceType: "",
@@ -92,8 +118,7 @@ describe("Maintenance API", () => {
     it("GET /maintenance/:id - returns the maintenance record", async () => {
 
         const response = await request(app)
-            .get(`/api/v1/maintenance/${maintenanceId}`)
-            .set("x-api-key", apiKey);
+            .get(`/api/v1/maintenance/${maintenanceId}`);
 
         expect(response.status).toBe(200);
 
@@ -105,8 +130,7 @@ describe("Maintenance API", () => {
     it("GET /maintenance?equipmentId - filters by equipment", async () => {
 
         const response = await request(app)
-            .get(`/api/v1/maintenance?equipmentId=${equipmentId}`)
-            .set("x-api-key", apiKey);
+            .get(`/api/v1/maintenance?equipmentId=${equipmentId}`);
 
         expect(response.status).toBe(200);
 
@@ -122,7 +146,7 @@ describe("Maintenance API", () => {
 
         const response = await request(app)
             .delete(`/api/v1/maintenance/${maintenanceId}`)
-            .set("x-api-key", apiKey);
+            .set("Authorization", `Bearer ${accessToken}`);
 
         expect(response.status).toBe(200);
     });
@@ -131,8 +155,7 @@ describe("Maintenance API", () => {
     it("GET /maintenance/:id - returns 404 after deletion", async () => {
 
         const response = await request(app)
-            .get(`/api/v1/maintenance/${maintenanceId}`)
-            .set("x-api-key", apiKey);
+            .get(`/api/v1/maintenance/${maintenanceId}`);
 
         expect(response.status).toBe(404);
     });
@@ -143,7 +166,7 @@ describe("Maintenance API", () => {
         // Create equipment
         const equipmentResponse = await request(app)
             .post("/api/v1/equipment")
-            .set("x-api-key", apiKey)
+            .set("Authorization", `Bearer ${accessToken}`)
             .send({
                 name: "Availability Test Equipment",
                 category: "Tool",
@@ -160,7 +183,7 @@ describe("Maintenance API", () => {
         // Create overlapping maintenance
         const maintenanceResponse = await request(app)
             .post("/api/v1/maintenance")
-            .set("x-api-key", apiKey)
+            .set("Authorization", `Bearer ${accessToken}`)
             .send({
                 equipmentId: testEquipmentId,
                 maintenanceType: "Repair",
@@ -175,8 +198,7 @@ describe("Maintenance API", () => {
 
         // Check availability during maintenance
         const response = await request(app)
-            .get("/api/v1/equipment?from=2026-12-12&to=2026-12-14")
-            .set("x-api-key", apiKey);
+            .get("/api/v1/equipment?from=2026-12-12&to=2026-12-14");
 
         expect(response.status).toBe(200);
         expect(Array.isArray(response.body)).toBe(true);
@@ -194,8 +216,7 @@ describe("Maintenance API", () => {
     // Test that non-existent maintenance records return 404
     it("GET /maintenance/:id - returns 404 for non-existent maintenance record", async () => {
         const response = await request(app)
-            .get("/api/v1/maintenance/000000000000000000000000")
-            .set("x-api-key", apiKey);
+            .get("/api/v1/maintenance/000000000000000000000000");
 
         expect(response.status).toBe(404);
     });
@@ -204,7 +225,7 @@ describe("Maintenance API", () => {
     it("DELETE /maintenance/:id - returns 404 for non-existent maintenance record", async () => {
         const response = await request(app)
             .delete("/api/v1/maintenance/000000000000000000000000")
-            .set("x-api-key", apiKey);
+            .set("Authorization", `Bearer ${accessToken}`);
 
         expect(response.status).toBe(404);
     });

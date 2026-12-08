@@ -131,6 +131,39 @@ export class AuthController {
 
     /**
      * @openapi
+     * /auth/me:
+     *   delete:
+     *     summary: Delete the currently authenticated user's account
+     *     tags:
+     *       - Auth
+     *     security:
+     *       - BearerAuth: []
+     *     responses:
+     *       204:
+     *         description: User account deleted successfully
+     *       401:
+     *         description: Missing, invalid or expired token, or user not found
+     *       500:
+     *         description: Internal server error
+     */
+    deleteMe = async (req: Request, res: Response): Promise<void> => {
+        try {
+            await authService.deleteUserById(req.user!.sub);
+
+            res.clearCookie(REFRESH_COOKIE, clearCookieOptions);
+            res.sendStatus(204);
+        } catch (error) {
+            if (error instanceof AppError) {
+                res.status(error.statusCode).json({ message: error.message });
+                return;
+            }
+
+            res.status(500).json({ message: 'Internal server error' });
+        }
+    };
+
+    /**
+     * @openapi
      * /auth/refresh:
      *   post:
      *     summary: Get a new access token using the refreshToken cookie

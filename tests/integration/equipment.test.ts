@@ -1,20 +1,46 @@
-
 import request from "supertest";
+import { randomUUID } from "node:crypto";
 import { app } from "../../src/app";
 
 // Setup Variables
-const apiKey = "blahblah";
+let accessToken: string;
 let equipmentId: string;
 
 // Test suite for Equipment API
 describe("Equipment API", () => {
 
+    // Register and log in a test user to obtain an access token
+    beforeAll(async () => {
+
+        const email = `equipment-test-${randomUUID()}@example.com`;
+        const password = "Password123!";
+
+        await request(app)
+            .post("/api/v1/auth/register")
+            .send({
+                name: "Equipment Test User",
+                email,
+                password
+            })
+            .expect(201);
+
+        const response = await request(app)
+            .post("/api/v1/auth/login")
+            .send({
+                email,
+                password
+            });
+
+        expect(response.status).toBe(200);
+
+        accessToken = response.body.token;
+    });
+
     // Test that all equipment can be retrieved
     it("GET /equipment - returns all equipment", async () => {
 
         const response = await request(app)
-            .get("/api/v1/equipment")
-            .set("x-api-key", apiKey);
+            .get("/api/v1/equipment");
 
         expect(response.status).toBe(200);
     });
@@ -24,7 +50,7 @@ describe("Equipment API", () => {
 
         const response = await request(app)
             .post("/api/v1/equipment")
-            .set("x-api-key", apiKey)
+            .set("Authorization", `Bearer ${accessToken}`)
             .send({
                 name: "Test Camera",
                 category: "Camera",
@@ -46,7 +72,7 @@ describe("Equipment API", () => {
 
         const response = await request(app)
             .post("/api/v1/equipment")
-            .set("x-api-key", apiKey)
+            .set("Authorization", `Bearer ${accessToken}`)
             .send({
                 name: "",
                 category: "",
@@ -63,8 +89,7 @@ describe("Equipment API", () => {
     it("GET /equipment/:id - returns the created equipment", async () => {
 
         const response = await request(app)
-            .get(`/api/v1/equipment/${equipmentId}`)
-            .set("x-api-key", apiKey);
+            .get(`/api/v1/equipment/${equipmentId}`);
 
         expect(response.status).toBe(200);
 
@@ -77,7 +102,7 @@ describe("Equipment API", () => {
 
         const response = await request(app)
             .put(`/api/v1/equipment/${equipmentId}`)
-            .set("x-api-key", apiKey)
+            .set("Authorization", `Bearer ${accessToken}`)
             .send({
                 name: "Updated Camera",
                 category: "Camera",
@@ -99,7 +124,7 @@ describe("Equipment API", () => {
 
         const response = await request(app)
             .delete(`/api/v1/equipment/${equipmentId}`)
-            .set("x-api-key", apiKey);
+            .set("Authorization", `Bearer ${accessToken}`);
 
         expect(response.status).toBe(200);
     });
@@ -108,8 +133,7 @@ describe("Equipment API", () => {
     it("GET /equipment/:id - returns 404 after deletion", async () => {
 
         const response = await request(app)
-            .get(`/api/v1/equipment/${equipmentId}`)
-            .set("x-api-key", apiKey);
+            .get(`/api/v1/equipment/${equipmentId}`);
 
         expect(response.status).toBe(404);
     });
@@ -118,8 +142,7 @@ describe("Equipment API", () => {
     it("GET /equipment?category=Camera - filters by category", async () => {
 
         const response = await request(app)
-            .get("/api/v1/equipment?category=Camera")
-            .set("x-api-key", apiKey);
+            .get("/api/v1/equipment?category=Camera");
 
         expect(response.status).toBe(200);
 
@@ -134,8 +157,7 @@ describe("Equipment API", () => {
     it("GET /equipment?status=Available - filters by status", async () => {
 
         const response = await request(app)
-            .get("/api/v1/equipment?status=Available")
-            .set("x-api-key", apiKey);
+            .get("/api/v1/equipment?status=Available");
 
         expect(response.status).toBe(200);
 
@@ -150,8 +172,7 @@ describe("Equipment API", () => {
     it("GET /equipment?condition=Good - filters by condition", async () => {
 
         const response = await request(app)
-            .get("/api/v1/equipment?condition=Good")
-            .set("x-api-key", apiKey);
+            .get("/api/v1/equipment?condition=Good");
 
         expect(response.status).toBe(200);
 
@@ -166,8 +187,7 @@ describe("Equipment API", () => {
     it("GET /equipment?sort=dailyRate - sorts by daily rate", async () => {
 
         const response = await request(app)
-            .get("/api/v1/equipment?sort=dailyRate")
-            .set("x-api-key", apiKey);
+            .get("/api/v1/equipment?sort=dailyRate");
 
         expect(response.status).toBe(200);
 
@@ -183,8 +203,7 @@ describe("Equipment API", () => {
     it("GET /equipment?from&to - returns available equipment", async () => {
 
         const response = await request(app)
-            .get("/api/v1/equipment?from=2026-12-10&to=2026-12-15")
-            .set("x-api-key", apiKey);
+            .get("/api/v1/equipment?from=2026-12-10&to=2026-12-15");
 
         expect(response.status).toBe(200);
 
@@ -199,8 +218,7 @@ describe("Equipment API", () => {
     it("GET /equipment?category&from&to - filters available equipment by category", async () => {
 
         const response = await request(app)
-            .get("/api/v1/equipment?category=Camera&from=2026-12-10&to=2026-12-15")
-            .set("x-api-key", apiKey);
+            .get("/api/v1/equipment?category=Camera&from=2026-12-10&to=2026-12-15");
 
         expect(response.status).toBe(200);
 
@@ -216,8 +234,7 @@ describe("Equipment API", () => {
     it("GET /equipment?from - rejects an incomplete date range", async () => {
 
         const response = await request(app)
-            .get("/api/v1/equipment?from=2026-12-10")
-            .set("x-api-key", apiKey);
+            .get("/api/v1/equipment?from=2026-12-10");
 
         expect(response.status).toBe(400);
     });
@@ -226,8 +243,7 @@ describe("Equipment API", () => {
     it("GET /equipment?from&to - rejects an invalid date range", async () => {
 
         const response = await request(app)
-            .get("/api/v1/equipment?from=2026-12-20&to=2026-12-10")
-            .set("x-api-key", apiKey);
+            .get("/api/v1/equipment?from=2026-12-20&to=2026-12-10");
 
         expect(response.status).toBe(400);
     });
@@ -235,8 +251,7 @@ describe("Equipment API", () => {
     // Test that retrieving a non-existent equipment returns 404
     it("GET /equipment/:id - returns 404 for non-existent equipment", async () => {
         const response = await request(app)
-            .get("/api/v1/equipment/000000000000000000000000")
-            .set("x-api-key", apiKey);
+            .get("/api/v1/equipment/000000000000000000000000");
 
         expect(response.status).toBe(404);
     });
@@ -245,7 +260,7 @@ describe("Equipment API", () => {
     it("DELETE /equipment/:id - returns 404 for non-existent equipment", async () => {
         const response = await request(app)
             .delete("/api/v1/equipment/000000000000000000000000")
-            .set("x-api-key", apiKey);
+            .set("Authorization", `Bearer ${accessToken}`);
 
         expect(response.status).toBe(404);
     });

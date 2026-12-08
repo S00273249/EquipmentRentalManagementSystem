@@ -124,9 +124,9 @@ export const updateEquipmentZSchema = z.object({
     name: z.string().min(1).optional(),
     description: z.string().min(1).optional(),
     dailyRate: z.number().positive().optional(),
-    category: z.enum(equipmentCategories),
-    status: z.enum(equipmentStatuses),
-    condition: z.enum(equipmentConditions),
+    category: z.enum(equipmentCategories).optional(),
+    status: z.enum(equipmentStatuses).optional(),
+    condition: z.enum(equipmentConditions).optional(),
 });
 
 // #endregion

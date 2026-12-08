@@ -162,4 +162,15 @@ export class AuthService {
             email: user.email,
         };
     }
+
+    // Delete a user account and all refresh tokens belonging to that user.
+    async deleteUserById(id: string): Promise<void> {
+        const user = await UserModel.findByIdAndDelete(id);
+
+        if (!user) {
+            throw new UnauthorizedError('User not found');
+        }
+
+        await RefreshTokenModel.deleteMany({ userId: user._id });
+    }
 }

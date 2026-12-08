@@ -12,5 +12,6 @@ router.post('/login', validate(loginZSchema), authController.login);
 router.post('/refresh', authController.refresh);
 router.post('/logout', authController.logout);
 router.get('/me', authenticateJWT, authController.me);
+router.delete('/me', authenticateJWT, authController.deleteMe);
 
 export default router;

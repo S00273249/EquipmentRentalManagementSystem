@@ -1,19 +1,46 @@
 import request from "supertest";
+import { randomUUID } from "node:crypto";
 import { app } from "../../src/app";
 
 // Setup Variables
-const apiKey = "blahblah";
+let accessToken: string;
 let customerId: string;
 
 // Test suite for Customer API
 describe("Customer API", () => {
 
+    // Register and log in a test user to obtain an access token
+    beforeAll(async () => {
+
+        const email = `customer-test-${randomUUID()}@example.com`;
+        const password = "Password123!";
+
+        await request(app)
+            .post("/api/v1/auth/register")
+            .send({
+                name: "Customer Test User",
+                email,
+                password
+            })
+            .expect(201);
+
+        const response = await request(app)
+            .post("/api/v1/auth/login")
+            .send({
+                email,
+                password
+            });
+
+        expect(response.status).toBe(200);
+
+        accessToken = response.body.token;
+    });
+
     // Test that all customers can be retrieved
     it("GET /customers - returns all customers", async () => {
 
         const response = await request(app)
-            .get("/api/v1/customers")
-            .set("x-api-key", apiKey);
+            .get("/api/v1/customers");
 
         expect(response.status).toBe(200);
     });
@@ -23,7 +50,7 @@ describe("Customer API", () => {
 
         const response = await request(app)
             .post("/api/v1/customers")
-            .set("x-api-key", apiKey)
+            .set("Authorization", `Bearer ${accessToken}`)
             .send({
                 name: "Test Customer",
                 email: "testcustomer@example.com",
@@ -43,7 +70,7 @@ describe("Customer API", () => {
 
         const response = await request(app)
             .post("/api/v1/customers")
-            .set("x-api-key", apiKey)
+            .set("Authorization", `Bearer ${accessToken}`)
             .send({
                 name: "",
                 email: "not-an-email",
@@ -58,8 +85,7 @@ describe("Customer API", () => {
     it("GET /customers/:id - returns the created customer", async () => {
 
         const response = await request(app)
-            .get(`/api/v1/customers/${customerId}`)
-            .set("x-api-key", apiKey);
+            .get(`/api/v1/customers/${customerId}`);
 
         expect(response.status).toBe(200);
 
@@ -73,7 +99,7 @@ describe("Customer API", () => {
 
         const response = await request(app)
             .put(`/api/v1/customers/${customerId}`)
-            .set("x-api-key", apiKey)
+            .set("Authorization", `Bearer ${accessToken}`)
             .send({
                 name: "Updated Customer",
                 email: "updated@example.com",
@@ -92,7 +118,7 @@ describe("Customer API", () => {
 
         const response = await request(app)
             .delete(`/api/v1/customers/${customerId}`)
-            .set("x-api-key", apiKey);
+            .set("Authorization", `Bearer ${accessToken}`);
 
         expect(response.status).toBe(200);
     });
@@ -101,8 +127,7 @@ describe("Customer API", () => {
     it("GET /customers/:id - returns 404 after deletion", async () => {
 
         const response = await request(app)
-            .get(`/api/v1/customers/${customerId}`)
-            .set("x-api-key", apiKey);
+            .get(`/api/v1/customers/${customerId}`);
 
         expect(response.status).toBe(404);
     });
@@ -110,8 +135,7 @@ describe("Customer API", () => {
     // Test that retrieving a non-existent customer returns 404
     it("GET /customers/:id - returns 404 for non-existent customer", async () => {
         const response = await request(app)
-            .get("/api/v1/customers/000000000000000000000000")
-            .set("x-api-key", apiKey);
+            .get("/api/v1/customers/000000000000000000000000");
 
         expect(response.status).toBe(404);
     });
@@ -120,7 +144,7 @@ describe("Customer API", () => {
     it("DELETE /customers/:id - returns 404 for non-existent customer", async () => {
         const response = await request(app)
             .delete("/api/v1/customers/000000000000000000000000")
-            .set("x-api-key", apiKey);
+            .set("Authorization", `Bearer ${accessToken}`);
 
         expect(response.status).toBe(404);
     });

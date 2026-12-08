@@ -1,15 +1,25 @@
 @endpoint = http://localhost:3000/api/v1/equipment
 
+###
+# Login to obtain an access token
+# @name login
+POST http://localhost:3000/api/v1/auth/login HTTP/1.1
+content-type: application/json
 
-@existingEquipmentId = 6ac9105fc55f94b913b89731
+{
+    "email": "testuser@example.com",
+    "password": "password123"
+}
 
+###
+@authToken = {{login.response.body.token}}
 
 ###
 # 1. Create equipment - valid POST
 # @name postEquipment
 POST {{endpoint}} HTTP/1.1
 content-type: application/json
-x-api-key: blahblah
+Authorization: Bearer {{authToken}}
 
 {
     "name": "Canon EOS Camera",
@@ -20,17 +30,15 @@ x-api-key: blahblah
     "condition": "Good"
 }
 
-
 ###
 # Reference the equipment created by the valid POST
 @newEquipment = {{postEquipment.response.body._id}}
-
 
 ###
 # 2. Create equipment - missing name (invalid POST)
 POST {{endpoint}} HTTP/1.1
 content-type: application/json
-x-api-key: blahblah
+Authorization: Bearer {{authToken}}
 
 {
     "category": "Camera",
@@ -40,12 +48,11 @@ x-api-key: blahblah
     "condition": "Good"
 }
 
-
 ###
 # Additional invalid POST - empty name
 POST {{endpoint}} HTTP/1.1
 content-type: application/json
-x-api-key: blahblah
+Authorization: Bearer {{authToken}}
 
 {
     "name": "",
@@ -56,12 +63,11 @@ x-api-key: blahblah
     "condition": "Good"
 }
 
-
 ###
 # Additional invalid POST - missing daily rate
 POST {{endpoint}} HTTP/1.1
 content-type: application/json
-x-api-key: blahblah
+Authorization: Bearer {{authToken}}
 
 {
     "name": "Camera Without Rate",
@@ -71,12 +77,11 @@ x-api-key: blahblah
     "condition": "Good"
 }
 
-
 ###
 # Additional invalid POST - negative daily rate
 POST {{endpoint}} HTTP/1.1
 content-type: application/json
-x-api-key: blahblah
+Authorization: Bearer {{authToken}}
 
 {
     "name": "Camera With Invalid Rate",
@@ -87,12 +92,11 @@ x-api-key: blahblah
     "condition": "Good"
 }
 
-
 ###
 # Additional invalid POST - daily rate has the wrong type
 POST {{endpoint}} HTTP/1.1
 content-type: application/json
-x-api-key: blahblah
+Authorization: Bearer {{authToken}}
 
 {
     "name": "Camera With Wrong Rate Type",
@@ -103,42 +107,72 @@ x-api-key: blahblah
     "condition": "Good"
 }
 
-
 ###
 # 3. Get all equipment
 GET {{endpoint}} HTTP/1.1
-x-api-key: blahblah
-
 
 ###
 # 4. Get equipment by ID - successful GET
 GET {{endpoint}}/{{newEquipment}} HTTP/1.1
-x-api-key: blahblah
-
 
 ###
 # 5. Get nonexistent equipment - failed GET
 GET {{endpoint}}/000000000000000000000000 HTTP/1.1
-x-api-key: blahblah
-
 
 ###
-# 6. Delete equipment - successful DELETE
-DELETE {{endpoint}}/{{newEquipment}} HTTP/1.1
-x-api-key: blahblah
-
-
-###
-# 7. Delete nonexistent equipment - failed DELETE
+# 6. Delete nonexistent equipment - failed DELETE
 DELETE {{endpoint}}/000000000000000000000000 HTTP/1.1
-x-api-key: blahblah
-
+Authorization: Bearer {{authToken}}
 
 ###
-# 8. Update existing equipment - valid PUT with all fields
-PUT {{endpoint}}/{{existingEquipmentId}} HTTP/1.1
+# 7. Filter equipment by category and status
+GET {{endpoint}}?category=Camera&status=Available HTTP/1.1
+
+###
+# Additional filter - category
+GET {{endpoint}}?category=Camera HTTP/1.1
+
+###
+# Additional filter - status
+GET {{endpoint}}?status=Available HTTP/1.1
+
+###
+# Additional filter - condition
+GET {{endpoint}}?condition=Good HTTP/1.1
+
+###
+# 8. Sort equipment by daily rate
+GET {{endpoint}}?sort=dailyRate HTTP/1.1
+
+###
+# Search equipment without filters
+GET {{endpoint}} HTTP/1.1
+
+###
+# 9. Find available equipment for a rental period
+GET {{endpoint}}?from=2026-10-10&to=2026-10-15 HTTP/1.1
+
+###
+# Find available cameras for a rental period
+GET {{endpoint}}?category=Camera&from=2026-10-10&to=2026-10-15 HTTP/1.1
+
+###
+# Invalid availability dates - end date before start date
+GET {{endpoint}}?from=2026-10-15&to=2026-10-10 HTTP/1.1
+
+###
+# Invalid availability dates - incorrect date format
+GET {{endpoint}}?from=not-a-date&to=2026-10-15 HTTP/1.1
+
+###
+# Invalid availability dates - only start date provided
+GET {{endpoint}}?from=2026-10-10 HTTP/1.1
+
+###
+# 10. Update created equipment - valid PUT with all fields
+PUT {{endpoint}}/{{newEquipment}} HTTP/1.1
 content-type: application/json
-x-api-key: blahblah
+Authorization: Bearer {{authToken}}
 
 {
     "name": "Updated Equipment Name",
@@ -149,134 +183,67 @@ x-api-key: blahblah
     "condition": "Excellent"
 }
 
-
 ###
 # Additional valid PUT - update name only
-PUT {{endpoint}}/{{existingEquipmentId}} HTTP/1.1
+PUT {{endpoint}}/{{newEquipment}} HTTP/1.1
 content-type: application/json
-x-api-key: blahblah
+Authorization: Bearer {{authToken}}
 
 {
     "name": "Updated Equipment Name"
 }
 
-
 ###
 # Additional valid PUT - update daily rate only
-PUT {{endpoint}}/{{existingEquipmentId}} HTTP/1.1
+PUT {{endpoint}}/{{newEquipment}} HTTP/1.1
 content-type: application/json
-x-api-key: blahblah
+Authorization: Bearer {{authToken}}
 
 {
     "dailyRate": 60
 }
 
-
 ###
-# 9. Update nonexistent equipment - failed PUT
+# 11. Update nonexistent equipment - failed PUT
 PUT {{endpoint}}/000000000000000000000000 HTTP/1.1
 content-type: application/json
-x-api-key: blahblah
+Authorization: Bearer {{authToken}}
 
 {
     "name": "Nonexistent Equipment"
 }
 
-
 ###
-# 10. Update equipment - invalid PUT with negative daily rate
-PUT {{endpoint}}/{{existingEquipmentId}} HTTP/1.1
+# 12. Update equipment - invalid PUT with negative daily rate
+PUT {{endpoint}}/{{newEquipment}} HTTP/1.1
 content-type: application/json
-x-api-key: blahblah
+Authorization: Bearer {{authToken}}
 
 {
     "dailyRate": -20
 }
 
-
 ###
 # Additional invalid PUT - empty name
-PUT {{endpoint}}/{{existingEquipmentId}} HTTP/1.1
+PUT {{endpoint}}/{{newEquipment}} HTTP/1.1
 content-type: application/json
-x-api-key: blahblah
+Authorization: Bearer {{authToken}}
 
 {
     "name": ""
 }
 
-
 ###
 # Additional invalid PUT - daily rate has the wrong type
-PUT {{endpoint}}/{{existingEquipmentId}} HTTP/1.1
+PUT {{endpoint}}/{{newEquipment}} HTTP/1.1
 content-type: application/json
-x-api-key: blahblah
+Authorization: Bearer {{authToken}}
 
 {
     "dailyRate": "60"
 }
 
-
 ###
-# 11. Filter equipment by category and status
-GET {{endpoint}}?category=Camera&status=Available HTTP/1.1
-x-api-key: blahblah
-
-
-###
-# Additional filter - category
-GET {{endpoint}}?category=Camera HTTP/1.1
-x-api-key: blahblah
-
-
-###
-# Additional filter - status
-GET {{endpoint}}?status=Available HTTP/1.1
-x-api-key: blahblah
-
-
-###
-# Additional filter - condition
-GET {{endpoint}}?condition=Good HTTP/1.1
-x-api-key: blahblah
-
-
-###
-# 12. Sort equipment by daily rate
-GET {{endpoint}}?sort=dailyRate HTTP/1.1
-x-api-key: blahblah
-
-
-###
-# Search equipment without filters
-GET {{endpoint}} HTTP/1.1
-x-api-key: blahblah
-
-
-###
-# 13. Find available equipment for a rental period
-GET {{endpoint}}?from=2026-10-10&to=2026-10-15 HTTP/1.1
-x-api-key: blahblah
-
-
-###
-# Find available cameras for a rental period
-GET {{endpoint}}?category=Camera&from=2026-10-10&to=2026-10-15 HTTP/1.1
-x-api-key: blahblah
-
-
-###
-# Invalid availability dates - end date before start date
-GET {{endpoint}}?from=2026-10-15&to=2026-10-10 HTTP/1.1
-x-api-key: blahblah
-
-
-###
-# Invalid availability dates - incorrect date format
-GET {{endpoint}}?from=not-a-date&to=2026-10-15 HTTP/1.1
-x-api-key: blahblah
-
-
-###
-# Invalid availability dates - only start date provided
-GET {{endpoint}}?from=2026-10-10 HTTP/1.1
-x-api-key: blahblah
+# 13. Delete created equipment - successful DELETE
+DELETE {{endpoint}}/{{newEquipment}} HTTP/1.1
+Authorization: Bearer {{authToken}}

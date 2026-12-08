@@ -1,11 +1,25 @@
 @endpoint = http://localhost:3000/api/v1/bookings
 
 ###
+# Login to obtain an access token
+# @name login
+POST http://localhost:3000/api/v1/auth/login HTTP/1.1
+content-type: application/json
+
+{
+    "email": "testuser@example.com",
+    "password": "password123"
+}
+
+###
+@authToken = {{login.response.body.token}}
+
+###
 # Create a customer for booking tests
 # @name postCustomer
 POST http://localhost:3000/api/v1/customers HTTP/1.1
 content-type: application/json
-x-api-key: blahblah
+Authorization: Bearer {{authToken}}
 
 {
     "name": "Booking Test Customer",
@@ -19,7 +33,7 @@ x-api-key: blahblah
 # @name postEquipment
 POST http://localhost:3000/api/v1/equipment HTTP/1.1
 content-type: application/json
-x-api-key: blahblah
+Authorization: Bearer {{authToken}}
 
 {
     "name": "Booking Test Camera",
@@ -39,7 +53,7 @@ x-api-key: blahblah
 # @name postABooking
 POST {{endpoint}} HTTP/1.1
 content-type: application/json
-x-api-key: blahblah
+Authorization: Bearer {{authToken}}
 
 {
     "customerId": "{{customerId}}",
@@ -55,18 +69,16 @@ x-api-key: blahblah
 ###
 # Get booking by ID
 GET {{endpoint}}/{{newBooking}} HTTP/1.1
-x-api-key: blahblah
 
 ###
 # Get all bookings
 GET {{endpoint}} HTTP/1.1
-x-api-key: blahblah
 
 ###
 # Attempt overlapping booking
 POST {{endpoint}} HTTP/1.1
 content-type: application/json
-x-api-key: blahblah
+Authorization: Bearer {{authToken}}
 
 {
     "customerId": "{{customerId}}",
@@ -81,7 +93,7 @@ x-api-key: blahblah
 # @name postMaintenance
 POST http://localhost:3000/api/v1/maintenance HTTP/1.1
 content-type: application/json
-x-api-key: blahblah
+Authorization: Bearer {{authToken}}
 
 {
     "equipmentId": "{{equipmentId}}",
@@ -94,10 +106,13 @@ x-api-key: blahblah
 }
 
 ###
+@newMaintenance = {{postMaintenance.response.body._id}}
+
+###
 # Attempt booking during maintenance
 POST {{endpoint}} HTTP/1.1
 content-type: application/json
-x-api-key: blahblah
+Authorization: Bearer {{authToken}}
 
 {
     "customerId": "{{customerId}}",
@@ -112,7 +127,7 @@ x-api-key: blahblah
 # @name postSecondBooking
 POST {{endpoint}} HTTP/1.1
 content-type: application/json
-x-api-key: blahblah
+Authorization: Bearer {{authToken}}
 
 {
     "customerId": "{{customerId}}",
@@ -129,7 +144,7 @@ x-api-key: blahblah
 # Valid update - status
 PUT {{endpoint}}/{{newBooking}} HTTP/1.1
 content-type: application/json
-x-api-key: blahblah
+Authorization: Bearer {{authToken}}
 
 {
     "status": "Confirmed"
@@ -139,7 +154,7 @@ x-api-key: blahblah
 # Invalid update - end date before start date
 PUT {{endpoint}}/{{newBooking}} HTTP/1.1
 content-type: application/json
-x-api-key: blahblah
+Authorization: Bearer {{authToken}}
 
 {
     "startDate": "2026-10-20",
@@ -150,7 +165,7 @@ x-api-key: blahblah
 # Invalid update - overlapping booking
 PUT {{endpoint}}/{{newBooking}} HTTP/1.1
 content-type: application/json
-x-api-key: blahblah
+Authorization: Bearer {{authToken}}
 
 {
     "startDate": "2026-11-22",
@@ -161,7 +176,7 @@ x-api-key: blahblah
 # Invalid update - maintenance conflict
 PUT {{endpoint}}/{{newBooking}} HTTP/1.1
 content-type: application/json
-x-api-key: blahblah
+Authorization: Bearer {{authToken}}
 
 {
     "startDate": "2026-11-12",
@@ -172,7 +187,7 @@ x-api-key: blahblah
 # Valid update - dates
 PUT {{endpoint}}/{{newBooking}} HTTP/1.1
 content-type: application/json
-x-api-key: blahblah
+Authorization: Bearer {{authToken}}
 
 {
     "startDate": "2026-12-01",
@@ -182,29 +197,40 @@ x-api-key: blahblah
 ###
 # Filter bookings by customer
 GET {{endpoint}}?customerId={{customerId}} HTTP/1.1
-x-api-key: blahblah
 
 ###
 # Filter bookings by equipment
 GET {{endpoint}}?equipmentId={{equipmentId}} HTTP/1.1
-x-api-key: blahblah
 
 ###
 # Filter bookings by status
 GET {{endpoint}}?status=Confirmed HTTP/1.1
-x-api-key: blahblah
 
 ###
 # Filter bookings by multiple fields
 GET {{endpoint}}?equipmentId={{equipmentId}}&status=Confirmed HTTP/1.1
-x-api-key: blahblah
 
 ###
 # Delete second booking
 DELETE {{endpoint}}/{{secondBooking}} HTTP/1.1
-x-api-key: blahblah
+Authorization: Bearer {{authToken}}
 
 ###
 # Delete booking
 DELETE {{endpoint}}/{{newBooking}} HTTP/1.1
-x-api-key: blahblah
+Authorization: Bearer {{authToken}}
+
+###
+# Delete maintenance record
+DELETE http://localhost:3000/api/v1/maintenance/{{newMaintenance}} HTTP/1.1
+Authorization: Bearer {{authToken}}
+
+###
+# Delete test customer
+DELETE http://localhost:3000/api/v1/customers/{{customerId}} HTTP/1.1
+Authorization: Bearer {{authToken}}
+
+###
+# Delete test equipment
+DELETE http://localhost:3000/api/v1/equipment/{{equipmentId}} HTTP/1.1
+Authorization: Bearer {{authToken}}

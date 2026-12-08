@@ -108,7 +108,7 @@ export const updateBookingZSchema = z.object({
     equipmentId: z.string().min(1).optional(),
     startDate: z.coerce.date().optional(),
     endDate: z.coerce.date().optional(),
-    status: z.enum(bookingStatuses),
+    status: z.enum(bookingStatuses).optional(),
 });
 
 // #endregion
