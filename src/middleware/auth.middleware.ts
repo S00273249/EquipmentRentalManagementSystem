@@ -1,6 +1,7 @@
 import { Request, Response, NextFunction } from 'express';
 import { AuthService, TokenPayload } from '../services/auth';
 
+// Extend Express Request so authenticated routes can access the verified JWT payload.
 declare global {
     namespace Express {
         interface Request {
@@ -26,6 +27,7 @@ export const authenticateJWT = (
         return;
     }
 
+    // Remove the "Bearer " prefix to extract the JWT.
     const token = authHeader.slice(7).trim();
 
     if (!token) {

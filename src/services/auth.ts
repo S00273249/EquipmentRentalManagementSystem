@@ -61,6 +61,7 @@ export class AuthService {
     }
 
     createToken(payload: TokenPayload): string {
+        // Sign the access token using the server secret and configured expiry.
         return jwt.sign(payload, env.jwtSecret, {
             algorithm: 'HS256',
             expiresIn: env.jwtExpiresIn as jwt.SignOptions['expiresIn'],
@@ -84,6 +85,7 @@ export class AuthService {
         // Generate a long random refresh token.
         const refreshToken = crypto.randomBytes(32).toString('base64url');
 
+        // Store only the hash; the original refresh token is returned to the client.
         await RefreshTokenModel.create({
             tokenHash: this.hashRefreshToken(refreshToken),
             userId: user._id,
@@ -124,6 +126,7 @@ export class AuthService {
 
     // Exchange an existing refresh token for a new pair of tokens.
     async refresh(refreshToken: string): Promise<AuthTokens> {
+        // Delete the existing token before issuing a replacement, preventing it from being reused.
         const stored = await RefreshTokenModel.findOneAndDelete({
             tokenHash: this.hashRefreshToken(refreshToken),
         });
@@ -171,6 +174,7 @@ export class AuthService {
             throw new UnauthorizedError('User not found');
         }
 
+        // Remove the user's remaining refresh tokens so their sessions cannot continue.
         await RefreshTokenModel.deleteMany({ userId: user._id });
     }
 }

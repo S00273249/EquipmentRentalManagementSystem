@@ -7,14 +7,14 @@ const authService = new AuthService();
 const REFRESH_COOKIE = 'refreshToken';
 
 const refreshCookieOptions: CookieOptions = {
-    httpOnly: true,
+    httpOnly: true, // Prevent client-side JavaScript from accessing the refresh token.
     secure: false, // HTTPS only in production
-    sameSite: 'strict',
+    sameSite: 'strict', // Restrict the cookie from being sent with cross-site requests.
     path: '/api/v1/auth',
     maxAge: 24 * 60 * 60 * 1000,
 };
 
-// clearCookie needs the same options except for maxAge.
+// clearCookie needs the same options except for maxAge so the browser clears the correct cookie.
 const { maxAge, ...clearCookieOptions } = refreshCookieOptions;
 
 export class AuthController {
@@ -87,6 +87,7 @@ export class AuthController {
             const { email, password } = req.body;
             const { accessToken, refreshToken } = await authService.login(email, password);
 
+            // Send the refresh token as an HTTP-only cookie and return the access token in the response body.
             res.cookie(REFRESH_COOKIE, refreshToken, refreshCookieOptions);
             res.status(200).json({ token: accessToken });
         } catch (error) {
@@ -116,6 +117,7 @@ export class AuthController {
      */
     me = async (req: Request, res: Response): Promise<void> => {
         try {
+            // The authentication middleware attaches the verified JWT payload to req.user.
             const user = await authService.getUserById(req.user!.sub);
 
             res.status(200).json(user);
@@ -215,6 +217,7 @@ export class AuthController {
             await authService.logout(token);
         }
 
+        // Revoke the refresh token on the backend and remove its cookie from the browser.
         res.clearCookie(REFRESH_COOKIE, clearCookieOptions);
         res.sendStatus(204);
     };

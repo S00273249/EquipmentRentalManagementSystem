@@ -13,18 +13,18 @@ const refreshTokenSchema = new Schema<IRefreshToken>(
         userId: {
             type: Schema.Types.ObjectId,
             required: true,
-            index: true
+            index: true // Index the user reference for faster token lookups and deletion.
         },
         tokenHash: {
             type: String,
             required: true,
             unique: true,
-            select: false
+            select: false // Exclude stored refresh-token hashes from normal queries.
         },
         expiresAt: {
             type: Date,
             required: true,
-            expires: 0
+            expires: 0 // MongoDB TTL index automatically removes the document after this date.
         }
     },
     { timestamps: true }
